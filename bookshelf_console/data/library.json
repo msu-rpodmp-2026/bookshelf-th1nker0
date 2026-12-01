@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Норвежский лес",
+    "author": "Х. Мураками",
+    "year": 1987,
+    "pages": 416,
+    "genres": [
+      "роман"
+    ],
+    "status": "finished"
+  },
+  {
+    "title": "Кафка на пляже",
+    "author": "Х. Мураками",
+    "year": 2002,
+    "pages": 656,
+    "genres": [
+      "роман"
+    ],
+    "status": "finished"
+  },
+  {
+    "title": "Основы Dart",
+    "author": "С. А. Чернышев",
+    "year": 2024,
+    "pages": 521,
+    "genres": [
+      "учебник"
+    ],
+    "status": "finished"
+  },
+  {
+    "title": "Дюна",
+    "author": "Ф. Герберт",
+    "year": 1965,
+    "pages": 688,
+    "genres": [
+      "фантастика"
+    ],
+    "status": "reading"
+  }
+]
