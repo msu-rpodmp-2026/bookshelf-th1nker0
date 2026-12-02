@@ -79,7 +79,7 @@ void main(List<String> args) async {
   while (running) {
     _printMenu();
     stdout.write('> ');
-       final input = stdin.readLineSync(encoding: utf8);
+    final input = stdin.readLineSync(encoding: utf8);
     if (input == null) {
       print('\nВвод закрыт (EOF). Завершение работы...');
       break; // Выходим из цикла
