@@ -7,10 +7,72 @@ import 'package:bookshelf_console/models/ebook.dart';
 import 'package:bookshelf_console/models/audiobook.dart';
 import 'package:bookshelf_console/models/library.dart';
 import 'package:bookshelf_console/models/library_event.dart';
+import 'package:bookshelf_console/models/library_storage.dart';
 
-void main() {
+void main(List<String> args) async {
+  // Если запросили справку
+  if (args.contains('--help')) {
+    print('Использование: dart run bin/bookshelf_console.dart [путь] [флаги]');
+    print('Флаги:');
+    print('  --help        Показать эту справку');
+    print('  --stats       Вывести статистику и выйти');
+    print('  --export-csv  Экспортировать каталог в CSV');
+    print('  --import-csv  Импортировать каталог из CSV');
+    return;
+  }
+
+  // Определяем папку для данных (по умолчанию 'data')
+  String directory = 'data';
+  if (args.isNotEmpty && !args.first.startsWith('--')) {
+    directory = args.first;
+  }
+
   final lib = Library<Book>.instance();
-  _seedLibrary(lib);
+  final storage = LibraryStorage(directory);
+
+  // Загружаем книги
+  try {
+    final loadedBooks = await storage.load();
+    if (loadedBooks.isEmpty) {
+      print('Файл каталога пуст или не найден. Загружаем тестовые данные...');
+      _seedLibrary(lib);
+    } else {
+      for (final b in loadedBooks) {
+        lib.add(b);
+      }
+      print('Загружено ${lib.count} книг из файла.');
+    }
+  } on FileSystemException catch (e) {
+    print('Ошибка файловой системы: ${e.message}');
+  } finally {
+    print('Загрузка завершена.');
+  }
+
+  // Обработка флагов командной строки
+  if (args.contains('--stats')) {
+    _printStatistics(lib.items);
+    return;
+  }
+  if (args.contains('--export-csv')) {
+    await storage.exportCsv(lib.items);
+    print('Экспорт в CSV завершен.');
+    return;
+  }
+  if (args.contains('--import-csv')) {
+    try {
+      final imported = await storage.importCsv();
+      for (final b in imported) {
+        lib.add(b);
+      }
+      await storage.save(lib.items);
+      print('Импорт завершен. Добавлено книг: ${imported.length}');
+    } on LibraryFormatException catch (e) {
+      print(e.toString());
+    }
+    return;
+  }
+
+  // --- Дальше идет твой старый цикл while ---
   final counter = _makeCounter();
   var running = true;
 
@@ -44,9 +106,34 @@ void main() {
       case '5':
         _demoAdvanced(lib);
         break;
+      case '6': // ЭКСПОРТ В CSV
+        await storage.exportCsv(lib.items);
+        print('Каталог успешно экспортирован в CSV.');
+        break;
+      case '7': // ИМПОРТ ИЗ CSV
+        try {
+          final imported = await storage.importCsv();
+          for (final b in imported) {
+            lib.add(b);
+          }
+          await storage.save(lib.items);
+          print('Импортировано книг: ${imported.length}');
+        } catch (e) {
+          print('Ошибка импорта: $e');
+        }
+        break;
+      case '8': // РЕЗЕРВНАЯ КОПИЯ
+        final success = await storage.backup();
+        if (success) {
+          print('Резервная копия успешно создана.');
+        } else {
+          print('Не удалось создать копию: файл library.json не найден.');
+        }
+        break;
       case '0':
         running = false;
-        print('Работа завершена.');
+        await storage.save(lib.items); // Сохраняем при выходе
+        print('Работа завершена. Сохранено ${lib.count} записей.');
         break;
       default:
         print('Неизвестная команда.');
@@ -55,12 +142,15 @@ void main() {
 }
 
 void _printMenu() {
-  print('\n=== Меню BookShelf (ООП) ===');
+  print('\n=== Меню BookShelf (ООП + Файлы) ===');
   print('1 - Показать весь каталог');
   print('2 - Поиск (автор/название/жанр)');
   print('3 - Статистика');
-  print('4 - Демо: ==, hashCode, sort, Set (Задание 6)');
-  print('5 - Демо: события, operator + (Повышенный уровень)');
+  print('4 - Демо: ==, hashCode, sort, Set');
+  print('5 - Демо: события, operator +');
+  print('6 - Экспорт в CSV');
+  print('7 - Импорт из CSV');
+  print('8 - Резервная копия');
   print('0 - Выход');
 }
 
