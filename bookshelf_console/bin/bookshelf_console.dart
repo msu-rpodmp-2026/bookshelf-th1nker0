@@ -17,7 +17,12 @@ void main() {
   while (running) {
     _printMenu();
     stdout.write('> ');
-    final command = stdin.readLineSync(encoding: utf8)?.trim() ?? '';
+       final input = stdin.readLineSync(encoding: utf8);
+    if (input == null) {
+      print('\nВвод закрыт (EOF). Завершение работы...');
+      break; // Выходим из цикла
+    }
+    final command = input.trim();
     counter();
 
     switch (command) {
