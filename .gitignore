@@ -61,4 +61,7 @@ app.*.map.json
 
 # Отчёт сдаётся в Moodle, а не в репозиторий
 *.docx
+
+
 *.odt
+bookshelf_console/data/

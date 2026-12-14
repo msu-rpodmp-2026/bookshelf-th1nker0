@@ -32,9 +32,11 @@ void main(List<String> args) async {
 
   // Загружаем книги
   try {
+    final fileExists = await storage.exists();
     final loadedBooks = await storage.load();
-    if (loadedBooks.isEmpty) {
-      print('Файл каталога пуст или не найден. Загружаем тестовые данные...');
+
+    if (!fileExists) {
+      print('Файл каталога не найден. Загружаем тестовые данные...');
       _seedLibrary(lib);
     } else {
       for (final b in loadedBooks) {
@@ -173,7 +175,10 @@ void _printAll(List<Book> books) {
 }
 
 void _printStatistics(List<Book> books) {
-  if (books.isEmpty) return;
+  if (books.isEmpty){
+    print('Каталог пуст.');
+    return;
+  } 
   final total = books.length;
   final readCount = books.where((b) => b.status.isDone).length;
   final totalPages = books.fold<int>(0, (sum, b) => sum + b.pages);
