@@ -175,10 +175,10 @@ void _printAll(List<Book> books) {
 }
 
 void _printStatistics(List<Book> books) {
-  if (books.isEmpty){
+  if (books.isEmpty) {
     print('Каталог пуст.');
     return;
-  } 
+  }
   final total = books.length;
   final readCount = books.where((b) => b.status.isDone).length;
   final totalPages = books.fold<int>(0, (sum, b) => sum + b.pages);

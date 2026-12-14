@@ -10,10 +10,10 @@ class LibraryStorage {
   String get _jsonPath => p.join(directory, 'library.json');
   String get _csvPath => p.join(directory, 'library.csv');
 
-Future<bool> exists() async {
+  Future<bool> exists() async {
     return File(_jsonPath).exists();
   }
-  
+
   // 1. Загрузка из JSON
   Future<List<Book>> load() async {
     final file = File(_jsonPath);
