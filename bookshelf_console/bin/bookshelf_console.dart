@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
+import 'dart:async';
 import 'package:bookshelf_console/models/reading_status.dart';
 import 'package:bookshelf_console/models/book.dart';
 import 'package:bookshelf_console/models/paper_book.dart';
@@ -8,9 +9,9 @@ import 'package:bookshelf_console/models/audiobook.dart';
 import 'package:bookshelf_console/models/library.dart';
 import 'package:bookshelf_console/models/library_event.dart';
 import 'package:bookshelf_console/models/library_storage.dart';
+import 'package:bookshelf_console/services/open_library_service.dart';
 
 void main(List<String> args) async {
-  // Если запросили справку
   if (args.contains('--help')) {
     print('Использование: dart run bin/bookshelf_console.dart [путь] [флаги]');
     print('Флаги:');
@@ -74,7 +75,6 @@ void main(List<String> args) async {
     return;
   }
 
-  // --- Дальше идет твой старый цикл while ---
   final counter = _makeCounter();
   var running = true;
 
@@ -132,9 +132,12 @@ void main(List<String> args) async {
           print('Не удалось создать копию: файл library.json не найден.');
         }
         break;
+      case '9':
+        await _searchInOpenLibrary(storage, lib);
+        break;
       case '0':
         running = false;
-        await storage.save(lib.items); // Сохраняем при выходе
+        await storage.save(lib.items);
         print('Работа завершена. Сохранено ${lib.count} записей.');
         break;
       default:
@@ -153,6 +156,7 @@ void _printMenu() {
   print('6 - Экспорт в CSV');
   print('7 - Импорт из CSV');
   print('8 - Резервная копия');
+  print('9 - Поиск в Open Library');
   print('0 - Выход');
 }
 
@@ -279,4 +283,52 @@ void _seedLibrary(Library<Book> lib) {
       narrator: 'И. Иванов',
     ),
   );
+}
+
+Future<void> _searchInOpenLibrary(
+  LibraryStorage storage,
+  Library<Book> lib,
+) async {
+  stdout.write('Введите запрос для поиска в Open Library: ');
+  final query = stdin.readLineSync(encoding: utf8)?.trim() ?? '';
+  if (query.isEmpty) return;
+
+  final service = OpenLibraryService();
+  try {
+    final found = await service.search(query);
+    if (found.isEmpty) {
+      print('Ничего не найдено.');
+      return;
+    }
+    print('\nНайдено ${found.length} книг:');
+    for (var i = 0; i < found.length; i++) {
+      final b = found[i];
+      print('${i + 1}. ${b.title} - ${b.author} (${b.year})');
+    }
+    stdout.write('Введите номер для добавления (0 - отмена): ');
+    final numStr = stdin.readLineSync(encoding: utf8)?.trim() ?? '0';
+    final idx = int.tryParse(numStr) ?? 0;
+    if (idx == 0) {
+      print('Отменено.');
+      return;
+    }
+    if (idx < 1 || idx > found.length) {
+      print('Неверный номер.');
+      return;
+    }
+    final chosen = found[idx - 1];
+    lib.add(chosen);
+    await storage.save(lib.items);
+    print('Книга «${chosen.title}» добавлена в каталог и сохранена.');
+  } on SocketException {
+    print('Нет соединения с сетью. Работаем с локальным каталогом.');
+  } on TimeoutException {
+    print('Сервис не ответил за 10 секунд. Повторите попытку позже.');
+  } on FormatException {
+    print('Сервис вернул данные в неожиданном формате.');
+  } on HttpException catch (e) {
+    print('Ошибка сервиса: ${e.message}');
+  } finally {
+    service.dispose();
+  }
 }
