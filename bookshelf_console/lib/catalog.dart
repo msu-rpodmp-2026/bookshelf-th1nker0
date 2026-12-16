@@ -237,7 +237,7 @@ Function makeCounter() {
   };
 }
 
-// Надёжный ввод числа из методички (Listing 2)
+// Надёжный ввод числа из методички
 int askInt(String prompt, {int min = 0, int? max}) {
   int? value;
   do {
