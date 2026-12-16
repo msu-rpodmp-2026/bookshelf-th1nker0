@@ -22,7 +22,7 @@ void main(List<String> args) async {
     return;
   }
 
-  // Определяем папку для данных
+  // Определяем папку для данных (по умолчанию 'data')
   String directory = 'data';
   if (args.isNotEmpty && !args.first.startsWith('--')) {
     directory = args.first;
@@ -108,11 +108,11 @@ void main(List<String> args) async {
       case '5':
         _demoAdvanced(lib);
         break;
-      case '6':
+      case '6': // ЭКСПОРТ В CSV
         await storage.exportCsv(lib.items);
         print('Каталог успешно экспортирован в CSV.');
         break;
-      case '7':
+      case '7': // ИМПОРТ ИЗ CSV
         try {
           final imported = await storage.importCsv();
           for (final b in imported) {
@@ -124,7 +124,7 @@ void main(List<String> args) async {
           print('Ошибка импорта: $e');
         }
         break;
-      case '8':
+      case '8': // РЕЗЕРВНАЯ КОПИЯ
         final success = await storage.backup();
         if (success) {
           print('Резервная копия успешно создана.');
