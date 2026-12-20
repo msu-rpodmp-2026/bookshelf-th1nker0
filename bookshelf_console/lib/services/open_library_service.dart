@@ -20,7 +20,7 @@ class OpenLibraryService {
 
     final response = await _client
         .get(uri)
-        .timeout(const Duration(seconds: 10 ));
+        .timeout(const Duration(seconds: 10));
 
     if (response.statusCode != 200) {
       throw HttpException('Open Library вернул ${response.statusCode}');
