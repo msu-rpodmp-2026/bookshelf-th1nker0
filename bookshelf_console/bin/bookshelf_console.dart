@@ -294,13 +294,27 @@ Future<void> _searchInOpenLibrary(
   if (query.isEmpty) return;
 
   final service = OpenLibraryService();
+  var isLoading = true;
+
+  // Индикатор ожидания
+  final spinner = () async {
+    while (isLoading) {
+      await Future.delayed(const Duration(milliseconds: 300));
+      if (isLoading) stdout.write('.');
+    }
+  }();
+
   try {
     final found = await service.search(query);
+    isLoading = false;
+    await spinner;
+    stdout.write('\n');
+
     if (found.isEmpty) {
       print('Ничего не найдено.');
       return;
     }
-    print('\nНайдено ${found.length} книг:');
+    print('Найдено ${found.length} книг:');
     for (var i = 0; i < found.length; i++) {
       final b = found[i];
       print('${i + 1}. ${b.title} - ${b.author} (${b.year})');
@@ -321,12 +335,24 @@ Future<void> _searchInOpenLibrary(
     await storage.save(lib.items);
     print('Книга «${chosen.title}» добавлена в каталог и сохранена.');
   } on SocketException {
+    isLoading = false;
+    await spinner;
+    stdout.write('\n');
     print('Нет соединения с сетью. Работаем с локальным каталогом.');
   } on TimeoutException {
+    isLoading = false;
+    await spinner;
+    stdout.write('\n');
     print('Сервис не ответил за 10 секунд. Повторите попытку позже.');
   } on FormatException {
+    isLoading = false;
+    await spinner;
+    stdout.write('\n');
     print('Сервис вернул данные в неожиданном формате.');
   } on HttpException catch (e) {
+    isLoading = false;
+    await spinner;
+    stdout.write('\n');
     print('Ошибка сервиса: ${e.message}');
   } finally {
     service.dispose();
